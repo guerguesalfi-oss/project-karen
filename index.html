@@ -86,9 +86,18 @@ form.addEventListener("submit", async (event) => {
       body: JSON.stringify({ p_access_code: accessCode, p_message: text })
     });
     const result = await response.json().catch(() => null);
-    if (!response.ok || result?.success !== true) {
-      throw new Error("That code may be incorrect or already used. Check it and try again.");
-    }
+   if (!response.ok) {
+  throw new Error(
+    result?.message ||
+    result?.details ||
+    result?.hint ||
+    `Server error: ${response.status}`
+  );
+}
+
+if (result?.success !== true) {
+  throw new Error(JSON.stringify(result));
+}
     form.reset();
     count.textContent = "0 / 2000";
     status.className = "success";
