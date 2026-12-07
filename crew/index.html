@@ -1,59 +1,26 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>رسائل كارين ❤️</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:28px 16px;background:radial-gradient(circle at top,#294765,#101d30 70%);color:#f7f1e7;font-family:Tahoma,Arial}
-main{max-width:760px;margin:auto}
-h1{font-size:clamp(32px,7vw,54px);line-height:1.4}
-p{line-height:2;color:#d5deea}
-.card{background:#1c3046;border:1px solid #d8bd8b66;border-radius:20px;padding:24px;margin:18px 0}
-.num{color:#edca91;margin-bottom:12px;font-weight:bold}
-.message{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:2}
-.status{text-align:center;padding:28px}
-a{color:#f0cf99}
-</style>
-</head>
-<body>
-<main>
+*{box-sizing:border-box}body{margin:0;padding:28px 16px;background:radial-gradient(circle at top,#294765,#101d30 70%);color:#f7f1e7;font-family:Tahoma,Arial}main{max-width:760px;margin:auto}h1{font-size:clamp(32px,7vw,54px);line-height:1.4}p{line-height:2;color:#d5deea}.card,.result-card{background:#1c3046;border:1px solid #d8bd8b66;border-radius:20px;padding:24px;margin:18px 0}.num,.result-card strong{color:#edca91;margin-bottom:12px;font-weight:bold}.message{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:2}.status{text-align:center;padding:18px;color:#d5deea;line-height:1.9}select{width:100%;margin-top:16px;padding:13px;border-radius:12px;border:1px solid #d8bd8b88;background:#13263a;color:#fff;font:16px Tahoma,Arial}button{border:0;border-radius:13px;padding:14px 22px;background:#edca91;color:#142235;font:bold 16px Tahoma,Arial;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;justify-content:center;margin:24px 0}#result{display:none}.result-line{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;line-height:1.9}.good{color:#9ed6ad}.bad{color:#f0a8a8}a{color:#f0cf99}
+</style></head><body><main>
 <h1>خمس رسائل…<br>كل واحدة ليكي ❤️</h1>
-<p>رسائل أصحابك الخمسة، من غير ما نكشف مين كتب إيه. اقريهم براحتك.</p>
+<p>رسائل أصحابك الخمسة، من غير ما نكشف مين كتب إيه. اقريهم براحتك، وحاولي تعرفي مين صاحب كل رسالة!</p>
 <div id="messages" class="status">بنحمّل الرسائل…</div>
+<div class="actions"><button id="submitGuesses" type="button" onclick="submitGuesses()" disabled>ثبّتي تخميناتي ✨</button></div>
+<div id="messageStatus" class="status" aria-live="polite"></div>
+<section id="result"><div class="card"><h2>كشفنا الأسرار! 🎉</h2><p id="scoreText"></p></div><div id="resultList"></div></section>
 <a href="../">الرجوع لموقع كارين ←</a>
-</main>
-<script>
-(async()=>{
- const box=document.getElementById('messages');
- const base='https://epmscfoufsimfurqupmj.supabase.co';
- const key='sb_publishable_I7-HPfhbqV7QNcsLj_EB5A_4BTaokWo';
- try{
-  const res=await fetch(base+'/rest/v1/birthday_messages?select=display_order,message&order=display_order.asc',{
-   headers:{apikey:key,Authorization:'Bearer '+key}
-  });
-  if(!res.ok)throw Error(res.status);
-  const rows=await res.json();
-  if(!rows.length){box.textContent='لا توجد رسائل متاحة.';return;}
-  box.className='';
-  box.replaceChildren();
-  rows.forEach((row,i)=>{
-   const card=document.createElement('article');
-   card.className='card';
-   const n=document.createElement('div');
-   n.className='num';
-   n.textContent='رسالة '+(i+1).toLocaleString('ar-EG');
-   const m=document.createElement('p');
-   m.className='message';
-   m.textContent=row.message||'';
-   card.append(n,m);
-   box.append(card);
-  });
- }catch(e){
-  box.textContent='تعذّر تحميل الرسائل. نحتاج مراجعة الاتصال بقاعدة البيانات.';
- }
-})();
-</script>
-</body>
-</html>
+</main><script>
+const SUPABASE_URL='https://epmscfoufsimfurqupmj.supabase.co';
+const SUPABASE_KEY='sb_publishable_I7-HPfhbqV7QNcsLj_EB5A_4BTaokWo';
+const names=['جرجس','جاسمين','ماريا','كارلوس','فادي'];
+let loaded=false;
+async function rpc(fn,body){const response=await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY},body:JSON.stringify(body||{})});const data=await response.json().catch(()=>null);if(!response.ok)throw new Error(data?.message||data?.details||`خطأ من الخادم (${response.status})`);return data}
+async function loadMessages(){if(loaded)return;const box=document.getElementById('messages');try{const rows=await rpc('birthday_get_messages');if(!Array.isArray(rows)||rows.length!==5)throw new Error(`المفروض نلاقي خمس رسائل، لكن وصلنا ${Array.isArray(rows)?rows.length:'استجابة غير متوقعة'}.`);rows.sort((a,b)=>a.display_order-b.display_order);box.replaceChildren();rows.forEach(row=>{const card=document.createElement('article');card.className='card';const number=document.createElement('div');number.className='num';number.textContent='رسالة '+Number(row.display_order).toLocaleString('ar-EG');const message=document.createElement('p');message.className='message';message.textContent=row.message||'';const select=document.createElement('select');select.dataset.order=String(row.display_order);select.setAttribute('aria-label',`اختاري كاتب الرسالة رقم ${row.display_order}`);const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='مين كتب الرسالة دي؟';select.append(placeholder);names.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;select.append(option)});select.addEventListener('change',updateSubmitState);card.append(number,message,select);box.append(card)});loaded=true;updateSubmitState()}catch(error){box.textContent='تعذّر تحميل الرسائل: '+error.message}}
+function updateSubmitState(){const selects=[...document.querySelectorAll('#messages select')];document.getElementById('submitGuesses').disabled=selects.length!==5||selects.some(select=>!select.value)}
+async function submitGuesses(){const selects=[...document.querySelectorAll('#messages select')];const status=document.getElementById('messageStatus');const button=document.getElementById('submitGuesses');if(selects.length!==5||selects.some(select=>!select.value)){status.textContent='اختاري اسم لكل الرسائل الخمسة الأول ❤️';return}button.disabled=true;status.textContent='بنراجع تخميناتك…';try{const response=await rpc('birthday_submit_guesses',{p_guesses:selects.map(select=>({display_order:Number(select.dataset.order),guessed_name:select.value}))});const results=response?.results;if(!Array.isArray(results)||results.length!==5)throw new Error('النتيجة اللي رجعت من قاعدة البيانات مش مكتملة.');const list=document.getElementById('resultList');list.replaceChildren();let score=0;results.sort((a,b)=>a.display_order-b.display_order).forEach(result=>{if(result.is_correct)score++;const card=document.createElement('article');card.className='result-card';const line=document.createElement('div');line.className='result-line';const title=document.createElement('strong');title.textContent='الرسالة رقم '+Number(result.display_order).toLocaleString('ar-EG');const author=document.createElement('span');author.textContent='كتبها: '+result.contributor_name;const verdict=document.createElement('div');verdict.className=result.is_correct?'good':'bad';verdict.textContent=result.is_correct?'✓ تخمين صحيح':'✗ تخمين غير صحيح';line.append(title,author);card.append(line,verdict);list.append(card)});document.getElementById('scoreText').textContent=`جبتِ ${score} من 5! ${score===5?'كلها صح! عارفة أصحابك كويس جدًا 😂❤️':score>=3?'نتيجة حلوة جدًا! ❤️':'واضح إن أصحابك عرفوا يخبّوا هويتهم كويس 😂'}`;document.getElementById('result').style.display='block';status.textContent='خلصنا التخمين! دي الإجابات الصحيحة.';document.getElementById('result').scrollIntoView({behavior:'smooth',block:'start'})}catch(error){status.textContent='مش قادرين نكشف الإجابات: '+error.message;button.disabled=false}}
+loadMessages();
+</script></body></html>
