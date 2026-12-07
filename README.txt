@@ -1,17 +1,13 @@
-PROJECT KAREN — Crew Portal
+PROJECT KAREN — Birthday Experience
 
-This is the first front-end page for the five contributors.
+Folder layout:
+- index.html: main birthday experience (landing, 15-photo gallery, guessing-game UI)
+- assets/: 15 optimized WebP photos
+- crew/index.html: existing contributor message submission portal
+- setup-birthday-rpcs.sql: SQL functions required by the guessing game
 
-Before sharing:
-1. Confirm the Supabase SQL setup completed successfully.
-2. Confirm the RPC function `public.submit_crew_message(text, text)` exists and can be called by anon.
-3. Replace placeholder contributor names in `private.crew_contributors` with the real five names.
-4. Send each contributor only their own access code, privately.
-5. Test with one code and verify a second submission with the same code is rejected.
-6. Deploy this folder as a static website (GitHub Pages is suitable).
+Deploy all files at repository root. Keep GitHub Pages configured for main / root.
+Crew page will be available at /project-karen/crew/.
 
-The Supabase publishable key is intended for browser use. Never put a database password,
-secret key, or service_role key in this file.
-
-Important: the access codes shown in the setup SQL are temporary placeholders. Rotate them
-to fresh random values before distributing them. Do not publish the codes.
+IMPORTANT: The main guessing game requires the RPCs in setup-birthday-rpcs.sql.
+Do not distribute the main link until those RPCs are installed and tested.
