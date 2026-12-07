@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رسائل كارين ❤️</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:28px 16px;background:radial-gradient(circle at top,#294765,#101d30 70%);color:#f7f1e7;font-family:Tahoma,Arial}
+main{max-width:760px;margin:auto}
+h1{font-size:clamp(32px,7vw,54px);line-height:1.4}
+p{line-height:2;color:#d5deea}
+.card{background:#1c3046;border:1px solid #d8bd8b66;border-radius:20px;padding:24px;margin:18px 0}
+.num{color:#edca91;margin-bottom:12px;font-weight:bold}
+.message{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:2}
+.status{text-align:center;padding:28px}
+a{color:#f0cf99}
+</style>
+</head>
+<body>
+<main>
+<h1>خمس رسائل…<br>كل واحدة ليكي ❤️</h1>
+<p>رسائل أصحابك الخمسة، من غير ما نكشف مين كتب إيه. اقريهم براحتك.</p>
+<div id="messages" class="status">بنحمّل الرسائل…</div>
+<a href="../">الرجوع لموقع كارين ←</a>
+</main>
+<script>
+(async()=>{
+ const box=document.getElementById('messages');
+ const base='https://epmscfoufsimfurqupmj.supabase.co';
+ const key='sb_publishable_I7-HPfhbqV7QNcsLj_EB5A_4BTaokWo';
+ try{
+  const res=await fetch(base+'/rest/v1/birthday_messages?select=display_order,message&order=display_order.asc',{
+   headers:{apikey:key,Authorization:'Bearer '+key}
+  });
+  if(!res.ok)throw Error(res.status);
+  const rows=await res.json();
+  if(!rows.length){box.textContent='لا توجد رسائل متاحة.';return;}
+  box.className='';
+  box.replaceChildren();
+  rows.forEach((row,i)=>{
+   const card=document.createElement('article');
+   card.className='card';
+   const n=document.createElement('div');
+   n.className='num';
+   n.textContent='رسالة '+(i+1).toLocaleString('ar-EG');
+   const m=document.createElement('p');
+   m.className='message';
+   m.textContent=row.message||'';
+   card.append(n,m);
+   box.append(card);
+  });
+ }catch(e){
+  box.textContent='تعذّر تحميل الرسائل. نحتاج مراجعة الاتصال بقاعدة البيانات.';
+ }
+})();
+</script>
+</body>
+</html>
